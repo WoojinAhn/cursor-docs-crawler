@@ -76,6 +76,12 @@
       "https://cursor.com/docs/cli/shell-mode",
       "https://cursor.com/docs/cli/acp",
       "https://cursor.com/docs/cli/headless",
+      "https://cursor.com/docs/security",
+      "https://cursor.com/docs/security/api-keys",
+      "https://cursor.com/docs/security/sessions",
+      "https://cursor.com/docs/security/network-controls",
+      "https://cursor.com/docs/security/oauth-applications",
+      "https://cursor.com/docs/security/trusted-issuers",
       "https://cursor.com/docs/get-started/quickstart",
       "https://cursor.com/docs/models-and-pricing",
       "https://cursor.com/docs/customize-cursor",
@@ -101,7 +107,7 @@
       "https://cursor.com/docs/models/muse-wonder"
     ],
     "final_url": "https://cursor.com/docs",
-    "saved_at": "2026-11-22T10:50:54.229244"
+    "saved_at": "2026-11-29T11:38:37.408892"
   },
   {
     "url": "https://cursor.com/docs/models-and-pricing",
@@ -201,6 +207,12 @@
       "https://cursor.com/docs/cli/shell-mode",
       "https://cursor.com/docs/cli/acp",
       "https://cursor.com/docs/cli/headless",
+      "https://cursor.com/docs/security",
+      "https://cursor.com/docs/security/api-keys",
+      "https://cursor.com/docs/security/sessions",
+      "https://cursor.com/docs/security/network-controls",
+      "https://cursor.com/docs/security/oauth-applications",
+      "https://cursor.com/docs/security/trusted-issuers",
       "https://cursor.com/docs/account/pricing/legacy-cursor-plans",
       "https://cursor.com/docs/origin",
       "https://cursor.com/docs/bugbot",
@@ -235,7 +247,7 @@
       "https://cursor.com/docs/account/pricing/legacy-cursor-plans"
     ],
     "final_url": "https://cursor.com/docs/models-and-pricing",
-    "saved_at": "2026-11-22T10:50:59.533772"
+    "saved_at": "2026-11-29T11:38:42.943410"
   },
   {
     "url": "https://cursor.com/docs/account/teams/pricing",
@@ -314,6 +326,12 @@
       "https://cursor.com/docs/cli/shell-mode",
       "https://cursor.com/docs/cli/acp",
       "https://cursor.com/docs/cli/headless",
+      "https://cursor.com/docs/security",
+      "https://cursor.com/docs/security/api-keys",
+      "https://cursor.com/docs/security/sessions",
+      "https://cursor.com/docs/security/network-controls",
+      "https://cursor.com/docs/security/oauth-applications",
+      "https://cursor.com/docs/security/trusted-issuers",
       "https://cursor.com/docs/account/teams/setup",
       "https://cursor.com/docs/account/teams/pricing",
       "https://cursor.com/docs/account/teams/members",
@@ -352,7 +370,7 @@
       "https://cursor.com/docs/models/muse-wonder"
     ],
     "final_url": "https://cursor.com/docs/account/teams/pricing",
-    "saved_at": "2026-11-22T10:51:04.677867"
+    "saved_at": "2026-11-29T11:38:48.455497"
   },
   {
     "url": "https://cursor.com/docs/agent/overview",
@@ -431,6 +449,12 @@
       "https://cursor.com/docs/cli/shell-mode",
       "https://cursor.com/docs/cli/acp",
       "https://cursor.com/docs/cli/headless",
+      "https://cursor.com/docs/security",
+      "https://cursor.com/docs/security/api-keys",
+      "https://cursor.com/docs/security/sessions",
+      "https://cursor.com/docs/security/network-controls",
+      "https://cursor.com/docs/security/oauth-applications",
+      "https://cursor.com/docs/security/trusted-issuers",
       "https://cursor.com/docs/agent/projects",
       "https://cursor.com/docs/rules",
       "https://cursor.com/docs/rules",
@@ -443,7 +467,7 @@
       "https://cursor.com/docs/skills#built-in-cursor-skills"
     ],
     "final_url": "https://cursor.com/docs/agent/overview",
-    "saved_at": "2026-11-22T10:51:09.205137"
+    "saved_at": "2026-11-29T11:38:53.048922"
   },
   {
     "url": "https://cursor.com/docs/tab/overview",
@@ -455,7 +479,7 @@
       "https://cursor.com/docs/api"
     ],
     "final_url": "https://cursor.com/help/ai-features/tab",
-    "saved_at": "2026-11-22T10:51:13.714045"
+    "saved_at": "2026-11-29T11:38:57.610415"
   },
   {
     "url": "https://cursor.com/docs/cli/overview",
@@ -534,10 +558,16 @@
       "https://cursor.com/docs/cli/shell-mode",
       "https://cursor.com/docs/cli/acp",
       "https://cursor.com/docs/cli/headless",
+      "https://cursor.com/docs/security",
+      "https://cursor.com/docs/security/api-keys",
+      "https://cursor.com/docs/security/sessions",
+      "https://cursor.com/docs/security/network-controls",
+      "https://cursor.com/docs/security/oauth-applications",
+      "https://cursor.com/docs/security/trusted-issuers",
       "https://cursor.com/docs/cloud-agent"
     ],
     "final_url": "https://cursor.com/docs/cli/overview",
-    "saved_at": "2026-11-22T10:51:18.235653"
+    "saved_at": "2026-11-29T11:39:02.178564"
   },
   {
     "url": "https://cursor.com/docs/api",
@@ -627,6 +657,7 @@
       "https://cursor.com/docs/account/teams/admin-api",
       "https://cursor.com/docs/account/organizations/organization-admin-api",
       "https://cursor.com/docs/account/organizations/organization-admin-api#list-organization-members",
+      "https://cursor.com/docs/account/organizations/organization-admin-api#member-sessions",
       "https://cursor.com/docs/account/organizations/organization-admin-api#organization-groups",
       "https://cursor.com/docs/account/organizations/organization-admin-api#get-pooled-usage",
       "https://cursor.com/docs/account/organizations/organization-admin-api#get-usage-events",
@@ -646,6 +677,9 @@
       "https://cursor.com/docs/account/teams/admin-api#get-team-repo-blocklists",
       "https://cursor.com/docs/account/teams/admin-api#upsert-repo-blocklists",
       "https://cursor.com/docs/account/teams/admin-api#delete-repo-blocklist",
+      "https://cursor.com/docs/account/teams/admin-api#member-sessions",
+      "https://cursor.com/docs/account/teams/admin-api#list-member-sessions",
+      "https://cursor.com/docs/account/teams/admin-api#revoke-member-sessions",
       "https://cursor.com/docs/account/teams/admin-api#team-directory-groups",
       "https://cursor.com/docs/account/teams/admin-api#list-team-directory-groups",
       "https://cursor.com/docs/account/teams/admin-api#get-team-directory-group",
@@ -915,10 +949,11 @@
       "https://cursor.com/docs/sdk/python#cursor-router",
       "https://cursor.com/docs/cloud-agent/api/endpoints",
       "https://cursor.com/docs/account/enterprise/service-accounts",
-      "https://cursor.com/docs/api/origin#authentication"
+      "https://cursor.com/docs/api/origin#authentication",
+      "https://cursor.com/docs/cloud-agent/api/v0"
     ],
     "final_url": "https://cursor.com/docs/api",
-    "saved_at": "2026-11-22T10:51:22.842695"
+    "saved_at": "2026-11-29T11:39:06.933650"
   },
   {
     "url": "https://cursor.com/docs/agent/security",
@@ -999,13 +1034,19 @@
       "https://cursor.com/docs/cli/shell-mode",
       "https://cursor.com/docs/cli/acp",
       "https://cursor.com/docs/cli/headless",
+      "https://cursor.com/docs/security",
+      "https://cursor.com/docs/security/api-keys",
+      "https://cursor.com/docs/security/sessions",
+      "https://cursor.com/docs/security/network-controls",
+      "https://cursor.com/docs/security/oauth-applications",
+      "https://cursor.com/docs/security/trusted-issuers",
       "https://cursor.com/docs/reference/ignore-file",
       "https://cursor.com/docs/agent/security/run-modes",
       "https://cursor.com/docs/mcp",
       "https://cursor.com/docs/reference/permissions#mcp-allowlist-format"
     ],
     "final_url": "https://cursor.com/docs/agent/security",
-    "saved_at": "2026-11-22T10:51:27.359985"
+    "saved_at": "2026-11-29T11:39:11.480916"
   },
   {
     "url": "https://cursor.com/docs/rules",
@@ -1084,6 +1125,12 @@
       "https://cursor.com/docs/cli/shell-mode",
       "https://cursor.com/docs/cli/acp",
       "https://cursor.com/docs/cli/headless",
+      "https://cursor.com/docs/security",
+      "https://cursor.com/docs/security/api-keys",
+      "https://cursor.com/docs/security/sessions",
+      "https://cursor.com/docs/security/network-controls",
+      "https://cursor.com/docs/security/oauth-applications",
+      "https://cursor.com/docs/security/trusted-issuers",
       "https://cursor.com/docs/enterprise",
       "https://cursor.com/docs/enterprise",
       "https://cursor.com/docs/plugins",
@@ -1091,7 +1138,7 @@
       "https://cursor.com/docs/plugins#installing-plugins"
     ],
     "final_url": "https://cursor.com/docs/rules",
-    "saved_at": "2026-11-22T10:51:31.983223"
+    "saved_at": "2026-11-29T11:39:16.273614"
   },
   {
     "url": "https://cursor.com/docs/enterprise",
@@ -1170,6 +1217,12 @@
       "https://cursor.com/docs/cli/shell-mode",
       "https://cursor.com/docs/cli/acp",
       "https://cursor.com/docs/cli/headless",
+      "https://cursor.com/docs/security",
+      "https://cursor.com/docs/security/api-keys",
+      "https://cursor.com/docs/security/sessions",
+      "https://cursor.com/docs/security/network-controls",
+      "https://cursor.com/docs/security/oauth-applications",
+      "https://cursor.com/docs/security/trusted-issuers",
       "https://cursor.com/docs/enterprise",
       "https://cursor.com/docs/enterprise/admin-setup-guide",
       "https://cursor.com/docs/enterprise/organizations",
@@ -1258,6 +1311,6 @@
       "https://cursor.com/docs/agent/security#responsible-disclosure"
     ],
     "final_url": "https://cursor.com/docs/enterprise",
-    "saved_at": "2026-11-22T10:51:36.518248"
+    "saved_at": "2026-11-29T11:39:20.844158"
   }
 ]
