@@ -22,7 +22,7 @@ jobs:
         run: |
           HTTP_CODE=$(curl -sL -o /tmp/llms-txt-current.txt -w "%{http_code}" \
             -H "User-Agent: Cursor Docs Crawler" \
-            https://cursor.com/llms.txt)
+            https://docs.grok.com/llms.txt)
 
           echo "HTTP status: $HTTP_CODE"
 
@@ -34,6 +34,8 @@ jobs:
             echo "::warning::llms.txt response is not valid markdown — likely bot protection page"
             echo "valid=false" >> "$GITHUB_OUTPUT"
           else
+            python3 scripts/documentation_index.py --format markdown /tmp/llms-txt-current.txt > /tmp/llms-txt-build.txt
+            mv /tmp/llms-txt-build.txt /tmp/llms-txt-current.txt
             echo "valid=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -43,16 +45,20 @@ jobs:
         run: |
           SNAPSHOT=".github/llms-txt-snapshot.txt"
 
+          if [ -f "$SNAPSHOT" ]; then
+            python3 scripts/documentation_index.py --format markdown "$SNAPSHOT" > /tmp/llms-txt-previous.txt
+          fi
+
           if [ ! -f "$SNAPSHOT" ]; then
             echo "No snapshot found — creating initial snapshot"
             echo "changed=true" >> "$GITHUB_OUTPUT"
             echo "initial=true" >> "$GITHUB_OUTPUT"
-          elif diff -q "$SNAPSHOT" /tmp/llms-txt-current.txt > /dev/null 2>&1; then
+          elif diff -q /tmp/llms-txt-previous.txt /tmp/llms-txt-current.txt > /dev/null 2>&1; then
             echo "No changes detected"
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "Changes detected in llms.txt:"
-            diff --unified=0 "$SNAPSHOT" /tmp/llms-txt-current.txt || true
+            diff --unified=0 /tmp/llms-txt-previous.txt /tmp/llms-txt-current.txt || true
             echo "changed=true" >> "$GITHUB_OUTPUT"
             echo "initial=false" >> "$GITHUB_OUTPUT"
           fi
@@ -110,7 +116,7 @@ jobs:
           BODY="$(printf '%s\n' \
             "## Available languages changed" \
             "" \
-            "The \`Available languages\` line in [cursor.com/llms.txt](https://cursor.com/llms.txt) changed." \
+            "The \`Available languages\` line in [docs.grok.com/llms.txt](https://docs.grok.com/llms.txt) changed." \
             "Releases stay English-only (\`cursor_docs_en.pdf\`, \`cursor_help_en.pdf\`). This issue flags the locale change so it is not missed." \
             "" \
             "**Before:** \`${OLD_LINE:-<missing>}\`" \

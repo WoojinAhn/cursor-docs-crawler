@@ -86,12 +86,12 @@ jobs:
             exit 0
           fi
 
-          # Extract .md URLs from both snapshots, strip .md suffix
-          OLD_URLS=$(echo "$OLD_SNAPSHOT" | grep -oE 'https://cursor\.com/[^ )]+\.md' | sed 's/\.md$//' | sort)
-          NEW_URLS=$(grep -oE 'https://cursor\.com/[^ )]+\.md' "$SNAPSHOT" | sed 's/\.md$//' | sort)
+          # Extract Build and legacy Cursor URLs; empty sets are valid comparisons.
+          OLD_URLS=$(printf '%s\n' "$OLD_SNAPSHOT" | python3 scripts/documentation_index.py | sort)
+          NEW_URLS=$(python3 scripts/documentation_index.py "$SNAPSHOT" | sort)
 
-          ADDED=$(comm -13 <(echo "$OLD_URLS") <(echo "$NEW_URLS"))
-          REMOVED=$(comm -23 <(echo "$OLD_URLS") <(echo "$NEW_URLS"))
+          ADDED=$(comm -13 <(printf '%s\n' "$OLD_URLS") <(printf '%s\n' "$NEW_URLS"))
+          REMOVED=$(comm -23 <(printf '%s\n' "$OLD_URLS") <(printf '%s\n' "$NEW_URLS"))
 
           if [ -z "$ADDED" ] && [ -z "$REMOVED" ]; then
             {
@@ -102,19 +102,19 @@ jobs:
             exit 0
           fi
 
-          # Group by section (second path segment: /docs/SECTION/... or /help/SECTION/...)
+          # Strip the current /build or legacy /docs and /help roots.
           group_by_section() {
             local urls="$1"
             local label="$2"
-            [ -z "$urls" ] && return
+            [ -z "$urls" ] && return 0
 
             echo ""
             echo "**${label}:**"
 
             echo "$urls" | while read -r url; do
-              # Extract section from URL path: /docs/agent/overview -> agent
-              SECTION=$(echo "$url" | sed -E 's#https://cursor\.com/(docs|help)/##' | cut -d/ -f1)
-              PAGE=$(echo "$url" | sed -E 's#https://cursor\.com/(docs|help)/##')
+              PAGE=$(echo "$url" | sed -E 's#^https://(cursor\.com/(docs|help)|docs\.grok\.com/build)(/|$)##')
+              PAGE=${PAGE:-index}
+              SECTION=${PAGE%%/*}
               echo "- \`${PAGE}\` (${SECTION})"
             done
           }
@@ -138,7 +138,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="docs-$(date -u +%Y-%m-%d)"
-          TITLE="Cursor Docs PDF - $(date -u +%Y-%m-%d)"
+          TITLE="Grok Build Docs PDF (formerly Cursor) - $(date -u +%Y-%m-%d)"
 
           get_size() { python -c "import os; print(f'{os.path.getsize(\"$1\") / (1024*1024):.1f} MB')"; }
 
@@ -146,7 +146,7 @@ jobs:
           HELP_EN=$(get_size cursor_help_en.pdf)
 
           CHANGES='${{ steps.changes.outputs.summary }}'
-          BODY="Auto-generated PDFs from [cursor.com/docs](https://cursor.com/docs) and [cursor.com/help](https://cursor.com/help).
+          BODY="Auto-generated PDFs from [Grok Build documentation](https://docs.grok.com/build) and [Grok Build help](https://docs.grok.com/build/agents-window/help).
 
           ### Docs (Technical Reference)
           | File | Language | Size |

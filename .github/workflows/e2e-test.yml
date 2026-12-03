@@ -8,6 +8,33 @@ on:
     - cron: '0 3 * * 0'
 
 jobs:
+  live-smoke-test:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install system dependencies (WeasyPrint)
+        run: bash scripts/install_weasyprint_deps.sh
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+      - name: Crawl current docs and help and generate PDFs
+        shell: bash
+        run: |
+          for scope in docs help; do
+            python main.py --test --scope "$scope" --output "${scope}.pdf" | tee "${scope}.log"
+            PAGES=$(grep -oP 'Total pages: \K\d+' "${scope}.log")
+            if [ "$PAGES" -lt 10 ]; then
+              echo "::error::$scope smoke crawl returned $PAGES pages (expected 10)"
+              exit 1
+            fi
+          done
+
   # Offline E2E: runs on every PR and manual trigger
   offline-test:
     runs-on: ubuntu-latest

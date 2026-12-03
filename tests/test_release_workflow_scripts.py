@@ -8,6 +8,8 @@ aborting because the changelog fetch left today's tag in the local clone.
 import os
 import stat
 import subprocess
+import sys
+import textwrap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -215,6 +217,114 @@ PREV_TAG_SCRIPT = ROOT / "scripts" / "previous_release_tag.sh"
 WORKFLOW = ROOT / ".github" / "workflows" / "release-pdf.yml"
 DETECT_WORKFLOW = ROOT / ".github" / "workflows" / "detect-docs-change.yml"
 LANGUAGE_SCRIPT = ROOT / "scripts" / "check_available_languages.sh"
+
+
+def _workflow_script(workflow, step_name):
+    step = workflow.read_text().split(f"      - name: {step_name}\n", 1)[1]
+    step = step.split("\n      - name:", 1)[0]
+    script = step.split("        run: |\n", 1)[1].split("        env:", 1)[0]
+    return textwrap.dedent(script)
+
+
+def _change_summary(tmp_path, old, new):
+    """Execute the workflow's real summary body with local snapshot inputs."""
+    script = _workflow_script(WORKFLOW, "Generate change summary")
+    script = script[script.index("# Extract"):]
+    snapshot = tmp_path / "snapshot.txt"
+    output = tmp_path / "output.txt"
+    snapshot.write_text(new, encoding="utf-8")
+    env = os.environ.copy()
+    env.update(
+        OLD_SNAPSHOT=old,
+        SNAPSHOT=str(snapshot),
+        PREV_TAG="docs-previous",
+        GITHUB_OUTPUT=str(output),
+    )
+    result = subprocess.run(
+        ["bash", "-eo", "pipefail", "-c", script],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
+    return output.read_text()
+
+
+def test_change_summary_handles_grok_migration_and_excludes_api(tmp_path):
+    summary = _change_summary(
+        tmp_path,
+        "# Cursor\n- [Agent](https://cursor.com/docs/agent/overview.md)\n",
+        """# Grok
+- [Agent](https://docs.grok.com/build/agents-window/agent/overview.md)
+- [Agent again](https://docs.grok.com/build/agents-window/agent/overview.md)
+- [API](https://docs.grok.com/developers/quickstart.md)
+""",
+    )
+    assert "1 added, 1 removed" in summary
+    assert "`agents-window/agent/overview` (agents-window)" in summary
+    assert "`agent/overview` (agent)" in summary
+    assert "developers" not in summary
+
+
+def test_change_summary_handles_only_added_urls(tmp_path):
+    summary = _change_summary(
+        tmp_path,
+        "# API only\n",
+        "# Build\n- [Build](https://docs.grok.com/build.md)\n",
+    )
+    assert "1 added, 0 removed" in summary
+    assert "**Removed:**" not in summary
+
+
+def test_change_summary_handles_only_removed_urls(tmp_path):
+    summary = _change_summary(
+        tmp_path,
+        "# Build\n- [Build](https://docs.grok.com/build.md)\n",
+        "# API only\n",
+    )
+    assert "0 added, 1 removed" in summary
+    assert "**Added:**" not in summary
+
+
+def test_change_summary_handles_empty_documentation_sets(tmp_path):
+    summary = _change_summary(tmp_path, "# API v1\n", "# API v2\n")
+    assert "No documentation structure changes" in summary
+
+
+def test_detect_comparison_ignores_unrelated_grok_changes(tmp_path):
+    old = tmp_path / "old.txt"
+    current = tmp_path / "current.txt"
+    output = tmp_path / "output.txt"
+    old.write_text(
+        "# API v1\n- [Build](https://docs.grok.com/build.md)\n",
+        encoding="utf-8",
+    )
+    filtered = subprocess.run(
+        [sys.executable, "scripts/documentation_index.py", "--format", "markdown"],
+        input="# API v2\n- [Build](https://docs.grok.com/build.md)\n"
+        "- [API](https://docs.grok.com/developers/new.md)\n",
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    current.write_text(filtered.stdout, encoding="utf-8")
+    script = _workflow_script(DETECT_WORKFLOW, "Compare with snapshot")
+    script = script.replace(".github/llms-txt-snapshot.txt", str(old))
+    script = script.replace("/tmp/llms-txt-current.txt", str(current))
+    script = script.replace("/tmp/llms-txt-previous.txt", str(tmp_path / "previous.txt"))
+    env = os.environ.copy()
+    env["GITHUB_OUTPUT"] = str(output)
+    result = subprocess.run(
+        ["bash", "-eo", "pipefail", "-c", script],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
+    assert output.read_text().strip() == "changed=false"
 
 
 def _gh_release_list(bin_dir: Path, tags: list[str], fail: bool = False) -> None:
