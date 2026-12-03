@@ -10,17 +10,20 @@ class URLManager:
     """Manages URLs for crawling with deduplication and filtering."""
 
     def __init__(self, base_url: str, max_pages: Optional[int] = None,
-                 allowed_path_prefixes: Optional[List[str]] = None):
+                 allowed_path_prefixes: Optional[List[str]] = None,
+                 excluded_path_prefixes: Optional[List[str]] = None):
         """Initialize URL manager.
 
         Args:
             base_url: Base URL for crawling
             max_pages: Maximum number of pages to crawl (None for unlimited)
             allowed_path_prefixes: URL path must start with one of these prefixes
+            excluded_path_prefixes: Nested sections to omit from this scope
         """
         self.base_url = base_url.rstrip('/')
         self.max_pages = max_pages
         self.allowed_path_prefixes = allowed_path_prefixes or []
+        self.excluded_path_prefixes = excluded_path_prefixes or []
 
         # URL storage
         self._urls_to_visit: deque = deque()
@@ -161,7 +164,11 @@ class URLManager:
             if parsed_url.fragment and not parsed_url.path:
                 return False
 
-            path = parsed_url.path.lower()
+            path = parsed_url.path.lower().removesuffix('.md')
+
+            if any(path.startswith(prefix) or path.rstrip('/') == prefix.rstrip('/')
+                   for prefix in self.excluded_path_prefixes):
+                return False
 
             # Must match allowed path prefixes (if configured)
             if self.allowed_path_prefixes:
@@ -210,7 +217,8 @@ class URLManager:
 
         # Parse and rebuild URL to normalize
         parsed = urlparse(url)
-        path = parsed.path or '/'
+        # The docs site exposes "View as Markdown" links for the same page.
+        path = parsed.path.removesuffix('.md') or '/'
 
         # Remove fragment (hash)
         normalized = f"{parsed.scheme}://{parsed.netloc}{path}"

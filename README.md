@@ -4,20 +4,22 @@
 
 ![CI](https://github.com/WoojinAhn/cursor-docs-crawler/actions/workflows/e2e-test.yml/badge.svg) ![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg) ![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
-A Python-based web crawler that extracts content from the Cursor documentation site (https://cursor.com/docs and https://cursor.com/help) and converts it into PDF files. This tool generates high-quality PDFs suitable for use as sources in NotebookLM, removing unnecessary UI elements and extracting only the content for optimal readability.
+A Python-based web crawler that extracts content from the Grok Build (formerly Cursor) documentation site (https://docs.grok.com/build and https://docs.grok.com/build/agents-window/help) and converts it into PDF files. This tool generates high-quality PDFs suitable for use as sources in NotebookLM, removing unnecessary UI elements and extracting only the content for optimal readability.
+
+The repository name and PDF filenames (`cursor_docs_en.pdf`, `cursor_help_en.pdf`) remain unchanged for compatibility. Only Build documentation is collected; other products in the shared index are excluded.
 
 ### Why Two Separate PDFs?
 
-In March 2026, Cursor restructured their documentation into two distinct sections:
+The documentation is collected as two separate scopes after the Grok Build migration:
 
-- **`/docs/`** — Technical reference: architecture, API specs, token pricing, configuration details
-- **`/help/`** — User help center: how-to guides, troubleshooting FAQs, account management
+- **`/build/` (excluding the help subtree)** — Technical reference: architecture, API specs, token pricing, configuration details
+- **`/build/agents-window/help/`** — User help center: how-to guides, troubleshooting FAQs, account management
 
 These serve fundamentally different purposes (reference vs. support), and mixing them in a single PDF degrades NotebookLM source quality — the same topic appears twice with different tones, confusing retrieval. The `--scope` option lets you generate each as a separate, focused PDF.
 
 ## Key Features
 
-- 🕷️ **Automated Web Crawling**: Automatically discovers and crawls all pages from cursor.com/docs and cursor.com/help
+- 🕷️ **Automated Web Crawling**: Automatically discovers and crawls all pages from docs.grok.com/build and docs.grok.com/build/agents-window/help
 - 📑 **Scope Selection**: Generate docs (technical reference), help (user guide), or both as separate PDFs
 - 🧹 **Content Refinement**: Removes unnecessary UI elements like sidebars, headers, and footers
 - 🖼️ **Image Processing**: Downloads, resizes, and embeds images in PDF
@@ -176,7 +178,7 @@ cursor-docs-crawler/
 - Parses HTML with BeautifulSoup to extract all `<a href=...>` links
 - Processes extracted links as follows:
   1. **Normalization**: Converts relative paths/hashes/queries to absolute paths, removes fragments
-  2. **Domain & Path Filtering**: Only follows links under cursor.com/docs path
+  2. **Domain & Path Filtering**: Only follows links under docs.grok.com/build path
   3. **File/Resource Filtering**: Ignores non-document resources like .jpg, .png, .pdf
   4. **Locale Stripping**: Removes auto-inserted locale prefixes (/ko/, /en/) for canonical URLs
   5. **Duplicate Removal**: Doesn't add URLs already visited or in queue
@@ -192,8 +194,8 @@ cursor-docs-crawler/
 ## How It Works (Latest)
 
 ### 1. Crawling and Site Mapping Phase
-1. **Scope Selection**: Determines target section (`/docs/`, `/help/`, or both) based on `--scope` option
-2. **URL Seeding from llms.txt**: Fetches `cursor.com/llms.txt` to seed all official page URLs — ensures pages unreachable via BFS link traversal are still crawled
+1. **Scope Selection**: Determines the Build technical documentation, nested help center, or both based on `--scope` option
+2. **URL Seeding from llms.txt**: Fetches `docs.grok.com/llms.txt` to seed official page URLs for the selected Build scope — ensures pages unreachable via BFS link traversal are still crawled
 3. **BFS Crawling**: Loads pages via SeleniumBase UC Mode (JS rendering required for Next.js SPA), extracts links, builds URL queue
 4. **Image Inlining**: Before extracting HTML, converts all `<img>` sources to base64 data URIs via browser `fetch()` — uses the authenticated browser session to bypass Vercel image blocking
 5. **Link Normalization**: Absolute path conversion, fragment removal, locale stripping (`/ko/docs/...` → `/docs/...`), domain/file filtering, deduplication
@@ -214,9 +216,9 @@ cursor-docs-crawler/
 
 ## Example Logs
 ```
-[Selenium] Crawling: https://cursor.com/docs/get-started/quickstart
-[Main] Parsing page 3/120: https://cursor.com/docs/get-started/quickstart
-[Parser] Parsing content for: https://cursor.com/docs/get-started/quickstart
+[Selenium] Crawling: https://docs.grok.com/build/agents-window/get-started/quickstart
+[Main] Parsing page 3/120: https://docs.grok.com/build/agents-window/get-started/quickstart
+[Parser] Parsing content for: https://docs.grok.com/build/agents-window/get-started/quickstart
 ```
 
 ## Configuration Options
@@ -225,7 +227,7 @@ cursor-docs-crawler/
 ```python
 class Config:
     SCOPE = "docs"  # "docs", "help" — controls target section
-    BASE_URL = "https://cursor.com/docs"
+    BASE_URL = "https://docs.grok.com/build"
     OUTPUT_FILE = "cursor_docs.pdf"
     MAX_PAGES = None  # Unlimited
     DELAY_BETWEEN_REQUESTS = 0.3
@@ -416,5 +418,5 @@ The last Korean edition is the [`docs-2026-08-09`](https://github.com/WoojinAhn/
 - **Terms of Service**: Use of this tool must comply with [cursor.com's Terms of Service](https://cursor.com/terms). The `cursor.com/robots.txt` allows crawling of `/docs/` and `/help/` paths.
 - **Responsible Use**: This tool crawls only publicly available documentation pages at a respectful rate with delays between requests. It does not access authenticated endpoints, private data, or internal APIs.
 - **No Warranty**: This tool is provided as-is. The author is not responsible for any issues arising from its use. Users are solely responsible for compliance with applicable laws and terms of service.
-- **Structural Dependency**: This tool depends on cursor.com/docs HTML structure and may break if the site changes.
+- **Structural Dependency**: This tool depends on docs.grok.com/build HTML structure and may break if the site changes.
 - **Takedown**: If Anysphere Inc. requests removal of any content or generated PDFs, we will comply promptly.

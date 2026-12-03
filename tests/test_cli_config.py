@@ -18,13 +18,13 @@ from src.models import PageContent
 def test_config_defaults():
     """Config() 기본값이 기대한 값과 일치한다."""
     config = Config()
-    assert config.BASE_URL == "https://cursor.com/docs"
+    assert config.BASE_URL == "https://docs.grok.com/build"
     assert config.OUTPUT_FILE == "cursor_docs.pdf"
     assert config.LANGUAGE == "en"
     assert config.DELAY_BETWEEN_REQUESTS == 0.3
     assert config.MAX_PAGES is None
-    assert config.ALLOWED_PATH_PREFIXES == ["/docs/"]
-    assert config.LLMS_TXT_URL == "https://cursor.com/llms.txt"
+    assert config.ALLOWED_PATH_PREFIXES == ["/build/"]
+    assert config.LLMS_TXT_URL == "https://docs.grok.com/llms.txt"
 
 
 def test_config_supported_languages():
@@ -99,7 +99,7 @@ def test_pdf_html_lang_en():
     pdf_gen = PDFGenerator(config)
 
     page = PageContent(
-        url="https://cursor.com/docs/test",
+        url="https://docs.grok.com/build/test",
         title="Test",
         content_html="<p>Hello</p>",
         text_content="Hello",

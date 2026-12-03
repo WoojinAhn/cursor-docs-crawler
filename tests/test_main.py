@@ -27,7 +27,7 @@ def _mock_urlopen_response(body: str):
 # --- seed_from_llms_txt ---
 
 def _make_url_manager():
-    return URLManager("https://cursor.com/docs", allowed_path_prefixes=["/docs/"])
+    return URLManager("https://docs.grok.com/build", allowed_path_prefixes=["/build/"])
 
 
 def test_seed_from_llms_txt_success():
@@ -35,8 +35,8 @@ def test_seed_from_llms_txt_success():
     mgr = _make_url_manager()
     llms_txt = (
         "# Cursor Docs\n"
-        "- [Quickstart](https://cursor.com/docs/get-started/quickstart.md)\n"
-        "- [Models](https://cursor.com/docs/models.md)\n"
+        "- [Quickstart](https://docs.grok.com/build/get-started/quickstart.md)\n"
+        "- [Models](https://docs.grok.com/build/models.md)\n"
     )
     mock_resp = MagicMock()
     mock_resp.read.return_value = llms_txt.encode()
@@ -44,29 +44,29 @@ def test_seed_from_llms_txt_success():
     mock_resp.__exit__ = MagicMock(return_value=False)
 
     with patch("src.seed.urlopen", return_value=mock_resp):
-        seeded = seed_from_llms_txt(mgr, "https://cursor.com/llms.txt", _DOCS_SEED_REGEX)
+        seeded = seed_from_llms_txt(mgr, "https://docs.grok.com/llms.txt", _DOCS_SEED_REGEX)
 
     # Returns the set of canonical URLs from llms.txt
     assert isinstance(seeded, set)
     assert len(seeded) == 2
-    assert "https://cursor.com/docs/get-started/quickstart" in seeded
-    assert "https://cursor.com/docs/models" in seeded
+    assert "https://docs.grok.com/build/get-started/quickstart" in seeded
+    assert "https://docs.grok.com/build/models" in seeded
 
 
 def test_seed_from_llms_txt_strips_md_suffix():
     """.md 접미사를 제거하여 실제 페이지 URL로 변환한다."""
     mgr = _make_url_manager()
-    llms_txt = "# Docs\n- [Page](https://cursor.com/docs/plugins.md)\n"
+    llms_txt = "# Docs\n- [Page](https://docs.grok.com/build/plugins.md)\n"
     mock_resp = MagicMock()
     mock_resp.read.return_value = llms_txt.encode()
     mock_resp.__enter__ = lambda s: s
     mock_resp.__exit__ = MagicMock(return_value=False)
 
     with patch("src.seed.urlopen", return_value=mock_resp):
-        seed_from_llms_txt(mgr, "https://cursor.com/llms.txt", _DOCS_SEED_REGEX)
+        seed_from_llms_txt(mgr, "https://docs.grok.com/llms.txt", _DOCS_SEED_REGEX)
 
-    # Should have added https://cursor.com/docs/plugins (without .md)
-    assert "https://cursor.com/docs/plugins" in mgr._queued_urls
+    # Should have added https://docs.grok.com/build/plugins (without .md)
+    assert "https://docs.grok.com/build/plugins" in mgr._queued_urls
 
 
 def test_seed_from_llms_txt_network_error():
@@ -74,7 +74,7 @@ def test_seed_from_llms_txt_network_error():
     mgr = _make_url_manager()
 
     with patch("src.seed.urlopen", side_effect=URLError("Connection refused")):
-        seeded = seed_from_llms_txt(mgr, "https://cursor.com/llms.txt", _DOCS_SEED_REGEX)
+        seeded = seed_from_llms_txt(mgr, "https://docs.grok.com/llms.txt", _DOCS_SEED_REGEX)
 
     assert seeded == set()
 
@@ -85,23 +85,23 @@ def test_seed_from_llms_txt_uses_fallback_on_network_error(tmp_path):
     fallback = tmp_path / "llms-txt-snapshot.txt"
     fallback.write_text(
         "# Cursor Docs\n"
-        "- [Quickstart](https://cursor.com/docs/quickstart.md)\n"
-        "- [Models](https://cursor.com/docs/models.md)\n",
+        "- [Quickstart](https://docs.grok.com/build/quickstart.md)\n"
+        "- [Models](https://docs.grok.com/build/models.md)\n",
         encoding="utf-8",
     )
 
     with patch("src.seed.urlopen", side_effect=URLError("dns failure")):
         seeded = seed_from_llms_txt(
             mgr,
-            "https://cursor.com/llms.txt",
+            "https://docs.grok.com/llms.txt",
             _DOCS_SEED_REGEX,
             fallback_path=str(fallback),
         )
 
-    assert "https://cursor.com/docs/quickstart" in seeded
-    assert "https://cursor.com/docs/models" in seeded
+    assert "https://docs.grok.com/build/quickstart" in seeded
+    assert "https://docs.grok.com/build/models" in seeded
     # URLs are added to the manager queue
-    assert "https://cursor.com/docs/quickstart" in mgr._queued_urls
+    assert "https://docs.grok.com/build/quickstart" in mgr._queued_urls
 
 
 def test_seed_from_llms_txt_no_fallback_returns_empty(tmp_path):
@@ -112,7 +112,7 @@ def test_seed_from_llms_txt_no_fallback_returns_empty(tmp_path):
     with patch("src.seed.urlopen", side_effect=URLError("offline")):
         seeded = seed_from_llms_txt(
             mgr,
-            "https://cursor.com/llms.txt",
+            "https://docs.grok.com/llms.txt",
             _DOCS_SEED_REGEX,
             fallback_path=str(missing),
         )
@@ -125,7 +125,7 @@ def test_seed_from_llms_txt_rejects_html_response_uses_fallback(tmp_path):
     mgr = _make_url_manager()
     fallback = tmp_path / "llms-txt-snapshot.txt"
     fallback.write_text(
-        "# Cursor Docs\n- [Page](https://cursor.com/docs/cached.md)\n",
+        "# Cursor Docs\n- [Page](https://docs.grok.com/build/cached.md)\n",
         encoding="utf-8",
     )
 
@@ -138,13 +138,13 @@ def test_seed_from_llms_txt_rejects_html_response_uses_fallback(tmp_path):
     with patch("src.seed.urlopen", return_value=mock_resp):
         seeded = seed_from_llms_txt(
             mgr,
-            "https://cursor.com/llms.txt",
+            "https://docs.grok.com/llms.txt",
             _DOCS_SEED_REGEX,
             fallback_path=str(fallback),
         )
 
     # HTML body must not be parsed as llms.txt
-    assert seeded == {"https://cursor.com/docs/cached"}
+    assert seeded == {"https://docs.grok.com/build/cached"}
 
 
 def test_seed_from_llms_txt_rejects_html_response_no_fallback():
@@ -155,7 +155,7 @@ def test_seed_from_llms_txt_rejects_html_response_no_fallback():
 
     with patch("src.seed.urlopen", return_value=mock_resp):
         seeded = seed_from_llms_txt(
-            mgr, "https://cursor.com/llms.txt", _DOCS_SEED_REGEX
+            mgr, "https://docs.grok.com/llms.txt", _DOCS_SEED_REGEX
         )
 
     assert seeded == set()
@@ -164,15 +164,15 @@ def test_seed_from_llms_txt_rejects_html_response_no_fallback():
 def test_seed_from_llms_txt_accepts_markdown_with_leading_whitespace():
     """선행 공백/개행이 있어도 '#'으로 시작하면 유효한 llms.txt로 인정한다."""
     mgr = _make_url_manager()
-    body = "\n  \n# Cursor Docs\n- [Page](https://cursor.com/docs/api.md)\n"
+    body = "\n  \n# Cursor Docs\n- [Page](https://docs.grok.com/build/api.md)\n"
     mock_resp = _mock_urlopen_response(body)
 
     with patch("src.seed.urlopen", return_value=mock_resp):
         seeded = seed_from_llms_txt(
-            mgr, "https://cursor.com/llms.txt", _DOCS_SEED_REGEX
+            mgr, "https://docs.grok.com/llms.txt", _DOCS_SEED_REGEX
         )
 
-    assert "https://cursor.com/docs/api" in seeded
+    assert "https://docs.grok.com/build/api" in seeded
 
 
 # --- redirect filter logic ---
@@ -200,14 +200,14 @@ def _apply_redirect_filter(pages):
 
 def test_redirect_filter_keeps_no_final_url():
     """final_url이 없는 페이지는 유지한다."""
-    pages = [_make_page("https://cursor.com/docs/a", final_url=None)]
+    pages = [_make_page("https://docs.grok.com/build/a", final_url=None)]
     result = _apply_redirect_filter(pages)
     assert len(result) == 1
 
 
 def test_redirect_filter_keeps_same_url():
     """final_url == url인 페이지(리다이렉트 없음)는 유지한다."""
-    url = "https://cursor.com/docs/overview"
+    url = "https://docs.grok.com/build/overview"
     pages = [_make_page(url, final_url=url)]
     result = _apply_redirect_filter(pages)
     assert len(result) == 1
@@ -215,8 +215,8 @@ def test_redirect_filter_keeps_same_url():
 
 def test_redirect_filter_removes_redirect_with_target_crawled():
     """리다이렉트 대상이 독립적으로 크롤된 경우, 리다이렉트 소스를 제거한다."""
-    target = "https://cursor.com/docs/overview"
-    redirect_source = "https://cursor.com/docs/agent/chat/tabs"
+    target = "https://docs.grok.com/build/overview"
+    redirect_source = "https://docs.grok.com/build/agent/chat/tabs"
     pages = [
         _make_page(target, final_url=target),
         _make_page(redirect_source, final_url=target),
@@ -230,8 +230,8 @@ def test_redirect_filter_keeps_redirect_without_target():
     """리다이렉트 대상이 별도로 크롤되지 않은 경우, 페이지를 유지한다."""
     pages = [
         _make_page(
-            "https://cursor.com/docs/old-page",
-            final_url="https://cursor.com/docs/new-page",
+            "https://docs.grok.com/build/old-page",
+            final_url="https://docs.grok.com/build/new-page",
         )
     ]
     result = _apply_redirect_filter(pages)

@@ -75,7 +75,8 @@ def run_single_scope(args, scope: str, reporter: CrawlReporter,
             crawler = FixtureCrawler()
         else:
             url_manager = URLManager(config.BASE_URL, config.MAX_PAGES,
-                                     config.ALLOWED_PATH_PREFIXES)
+                                     config.ALLOWED_PATH_PREFIXES,
+                                     config.scope_excluded_prefixes)
 
             # In test mode, replace BFS discovery with specific test URLs
             llms_urls = set()
@@ -181,7 +182,7 @@ def main():
     """Main application entry point."""
     # Parse command line arguments
     parser = argparse.ArgumentParser(
-        description="Cursor Documentation Crawler - Convert cursor.com/docs to PDF"
+        description="Documentation Crawler - Convert Grok Build (formerly Cursor) docs to PDF"
     )
 
     parser.add_argument(

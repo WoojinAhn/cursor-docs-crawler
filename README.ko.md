@@ -4,20 +4,22 @@
 
 ![CI](https://github.com/WoojinAhn/cursor-docs-crawler/actions/workflows/e2e-test.yml/badge.svg) ![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg) ![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
-Cursor 문서 사이트(https://cursor.com/docs 및 https://cursor.com/help)의 콘텐츠를 크롤링하여 PDF 파일로 변환하는 Python 기반 시스템입니다. NotebookLM의 출처로 사용할 수 있는 고품질 PDF를 생성하며, 불필요한 UI 요소를 제거하고 콘텐츠만 추출하여 가독성을 최적화합니다.
+Grok Build(구 Cursor) 문서 사이트(https://docs.grok.com/build 및 https://docs.grok.com/build/agents-window/help)의 콘텐츠를 크롤링하여 PDF 파일로 변환하는 Python 기반 시스템입니다. NotebookLM의 출처로 사용할 수 있는 고품질 PDF를 생성하며, 불필요한 UI 요소를 제거하고 콘텐츠만 추출하여 가독성을 최적화합니다.
+
+호환성을 위해 저장소 이름과 PDF 파일명(`cursor_docs_en.pdf`, `cursor_help_en.pdf`)을 유지합니다. 공용 색인의 다른 제품은 제외하고 Build 문서만 수집합니다.
 
 ### 왜 PDF를 분리하는가?
 
-2026년 3월, Cursor가 문서를 두 개의 독립적인 섹션으로 재구성했습니다:
+Grok Build로 이전한 문서를 두 범위로 나누어 수집합니다:
 
-- **`/docs/`** — 기술 레퍼런스: 아키텍처, API 스펙, 토큰 단가, 설정 상세
-- **`/help/`** — 유저 헬프 센터: 사용법 가이드, 트러블슈팅 FAQ, 계정 관리
+- **`/build/` (help 하위 경로 제외)** — 기술 레퍼런스: 아키텍처, API 스펙, 토큰 단가, 설정 상세
+- **`/build/agents-window/help/`** — 유저 헬프 센터: 사용법 가이드, 트러블슈팅 FAQ, 계정 관리
 
 두 섹션은 근본적으로 목적이 다르고 (레퍼런스 vs. 서포트), 하나의 PDF로 합치면 같은 주제가 다른 톤으로 두 번 등장하여 NotebookLM 검색 품질이 저하됩니다. `--scope` 옵션으로 각각 별도의 집중된 PDF를 생성할 수 있습니다.
 
 ## 주요 기능
 
-- 🕷️ **자동 웹 크롤링**: cursor.com/docs 및 cursor.com/help의 모든 페이지를 자동으로 발견하고 크롤링
+- 🕷️ **자동 웹 크롤링**: docs.grok.com/build 및 docs.grok.com/build/agents-window/help의 모든 페이지를 자동으로 발견하고 크롤링
 - 📑 **스코프 선택**: docs (기술 레퍼런스), help (유저 가이드), 또는 둘 다 별도 PDF로 생성
 - 🧹 **콘텐츠 정제**: 사이드바, 헤더, 푸터 등 불필요한 UI 요소 제거
 - 🖼️ **이미지 처리**: 이미지 다운로드, 크기 조정 및 PDF 포함
@@ -176,7 +178,7 @@ cursor-docs-crawler/
 - BeautifulSoup으로 HTML을 파싱하여 `<a href=...>` 형태의 모든 링크를 추출합니다.
 - 추출된 링크는 다음과 같이 처리됩니다:
   1. **정규화**: 상대경로/해시/쿼리 등은 절대경로로 변환, fragment(해시)는 제거
-  2. **도메인 & 경로 필터링**: cursor.com/docs 경로 외의 링크는 무시
+  2. **도메인 & 경로 필터링**: docs.grok.com/build 경로 외의 링크는 무시
   3. **파일/리소스 필터링**: .jpg, .png, .pdf 등 문서가 아닌 리소스는 무시
   4. **로케일 제거**: 자동 삽입되는 로케일 접두사(/ko/, /en/)를 제거하여 정규 URL 유지
   5. **중복 제거**: 이미 방문했거나 큐에 있는 URL은 추가하지 않음
@@ -192,8 +194,8 @@ cursor-docs-crawler/
 ## 작동 원리 (최신)
 
 ### 1. 크롤링 및 사이트 매핑 단계
-1. **스코프 선택**: `--scope` 옵션에 따라 대상 섹션 결정 (`/docs/`, `/help/`, 또는 둘 다)
-2. **llms.txt 시딩**: `cursor.com/llms.txt`를 파싱하여 모든 공식 문서 URL을 큐에 추가 — BFS 링크 탐색으로 도달할 수 없는 페이지도 크롤링
+1. **스코프 선택**: `--scope` 옵션에 따라 Build 기술 문서, 하위 도움말 섹션, 또는 둘 다 선택
+2. **llms.txt 시딩**: `docs.grok.com/llms.txt`를 파싱하여 선택한 Build 범위의 공식 문서 URL을 큐에 추가 — BFS 링크 탐색으로 도달할 수 없는 페이지도 크롤링
 3. **BFS 크롤링**: SeleniumBase UC Mode로 페이지 로딩 (Next.js SPA이므로 JS 렌더링 필수), 링크 추출, URL 큐 구축
 4. **이미지 인라이닝**: HTML 추출 전 모든 `<img>` 소스를 브라우저 `fetch()`로 base64 data URI로 변환 — 인증된 브라우저 세션을 활용하여 Vercel 이미지 차단 우회
 5. **링크 정규화**: 절대경로 변환, fragment 제거, 로케일 제거 (`/ko/docs/...` → `/docs/...`), 도메인/파일 필터링, 중복 제거
@@ -214,9 +216,9 @@ cursor-docs-crawler/
 
 ## 예시 로그
 ```
-[Selenium] Crawling: https://cursor.com/docs/get-started/quickstart
-[Main] Parsing page 3/120: https://cursor.com/docs/get-started/quickstart
-[Parser] Parsing content for: https://cursor.com/docs/get-started/quickstart
+[Selenium] Crawling: https://docs.grok.com/build/agents-window/get-started/quickstart
+[Main] Parsing page 3/120: https://docs.grok.com/build/agents-window/get-started/quickstart
+[Parser] Parsing content for: https://docs.grok.com/build/agents-window/get-started/quickstart
 ```
 
 ## 설정 옵션
@@ -225,7 +227,7 @@ cursor-docs-crawler/
 ```python
 class Config:
     SCOPE = "docs"  # "docs", "help" — 대상 섹션 제어
-    BASE_URL = "https://cursor.com/docs"
+    BASE_URL = "https://docs.grok.com/build"
     OUTPUT_FILE = "cursor_docs.pdf"
     MAX_PAGES = None  # 무제한
     DELAY_BETWEEN_REQUESTS = 0.3
@@ -416,5 +418,5 @@ PDF는 [Releases](https://github.com/WoojinAhn/cursor-docs-crawler/releases/late
 - **이용 약관**: [cursor.com 이용 약관](https://cursor.com/terms)을 준수하여 사용해야 합니다. `cursor.com/robots.txt`는 `/docs/` 및 `/help/` 경로의 크롤링을 허용하고 있습니다.
 - **책임감 있는 사용**: 이 도구는 공개된 문서 페이지만 적절한 요청 간격을 두고 크롤링합니다. 인증이 필요한 엔드포인트, 비공개 데이터, 내부 API에는 접근하지 않습니다.
 - **무보증**: 이 도구는 있는 그대로 제공됩니다. 사용으로 인해 발생하는 문제에 대해 작성자는 책임지지 않습니다. 관련 법률 및 이용 약관 준수에 대한 책임은 전적으로 사용자에게 있습니다.
-- **구조 의존성**: 이 도구는 cursor.com/docs의 HTML 구조에 의존하며, 사이트 구조가 변경되면 동작하지 않을 수 있습니다.
+- **구조 의존성**: 이 도구는 docs.grok.com/build의 HTML 구조에 의존하며, 사이트 구조가 변경되면 동작하지 않을 수 있습니다.
 - **삭제 요청 대응**: Anysphere Inc.의 콘텐츠 또는 생성된 PDF 삭제 요청 시 즉시 대응합니다.

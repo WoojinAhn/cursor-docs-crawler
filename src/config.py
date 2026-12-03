@@ -12,16 +12,20 @@ class Config:
 
     _SCOPE_MAP = {
         "docs": {
-            "prefixes": ["/docs/"],
-            "seed_regex": r'https://cursor\.com/docs[^\s)]*\.md',
+            "prefixes": ["/build/"],
+            "excluded_prefixes": ["/build/agents-window/help/"],
+            "seed_regex": (r'https://docs\.grok\.com/build'
+                           r'(?!/agents-window/help(?:/|\.md))'
+                           r'(?:/[^\s)]*)?\.md'),
             "output_file": "cursor_docs.pdf",
-            "base_url": "https://cursor.com/docs",
+            "base_url": "https://docs.grok.com/build",
         },
         "help": {
-            "prefixes": ["/help/"],
-            "seed_regex": r'https://cursor\.com/help[^\s)]*\.md',
+            "prefixes": ["/build/agents-window/help/"],
+            "excluded_prefixes": [],
+            "seed_regex": r'https://docs\.grok\.com/build/agents-window/help(?:/[^\s)]*)?\.md',
             "output_file": "cursor_help.pdf",
-            "base_url": "https://cursor.com/help",
+            "base_url": "https://docs.grok.com/build/agents-window/help",
         },
     }
 
@@ -29,7 +33,7 @@ class Config:
     SCOPE: str = "docs"
 
     # Basic settings
-    BASE_URL: str = "https://cursor.com/docs"
+    BASE_URL: str = "https://docs.grok.com/build"
     OUTPUT_FILE: str = "cursor_docs.pdf"
     USER_AGENT: str = "Cursor Docs Crawler 1.0"
 
@@ -37,7 +41,7 @@ class Config:
     ALLOWED_PATH_PREFIXES: List[str] = None
 
     # Seed URL source: llms.txt lists all official doc pages
-    LLMS_TXT_URL: str = "https://cursor.com/llms.txt"
+    LLMS_TXT_URL: str = "https://docs.grok.com/llms.txt"
 
     # Browser locale and <html lang>. Cursor docs are English-only.
     SUPPORTED_LANGUAGES: tuple = ("en",)
@@ -69,14 +73,14 @@ class Config:
 
         if self.CONTENT_SELECTORS is None:
             self.CONTENT_SELECTORS = [
-                ".prose.prose-lg",  # cursor.com/docs (current)
+                ".prose.prose-lg",  # legacy cursor.com/docs
                 ".mdx-content",     # legacy (docs.cursor.com)
                 "main", ".content", "article", ".documentation",
                 ".main-content", "#content"
             ]
 
         if self.ALLOWED_PATH_PREFIXES is None:
-            self.ALLOWED_PATH_PREFIXES = ["/docs/"]
+            self.ALLOWED_PATH_PREFIXES = self.scope_prefixes
 
     def _validate_config(self):
         """Validate configuration values."""
@@ -133,6 +137,11 @@ class Config:
         return self._get_scope_settings()["seed_regex"]
 
     @property
+    def scope_excluded_prefixes(self) -> List[str]:
+        """Keep the nested help center out of the technical docs PDF."""
+        return self._get_scope_settings()["excluded_prefixes"]
+
+    @property
     def scope_output_file(self) -> str:
         """Get default output filename for the current scope."""
         return self._get_scope_settings()["output_file"]
@@ -174,32 +183,32 @@ class TestConfig(Config):
         """
         if self.TEST_URLS is None:
             self.TEST_URLS = [
-                "https://cursor.com/docs",                          # root/index
-                "https://cursor.com/docs/models-and-pricing",       # table (was /models → redirect)
-                "https://cursor.com/docs/account/teams/pricing",    # table (was /account/pricing → moved)
-                "https://cursor.com/docs/agent/overview",            # images (screenshots)
-                "https://cursor.com/docs/tab/overview",              # images (dark/light)
-                "https://cursor.com/docs/cli/overview",              # code blocks
-                "https://cursor.com/docs/api",                       # code + JSON
-                "https://cursor.com/docs/agent/security",            # mixed (table+code+text)
-                "https://cursor.com/docs/rules",                     # mixed (was /context/rules → moved)
-                "https://cursor.com/docs/enterprise",                # new enterprise page
+                "https://docs.grok.com/build",
+                "https://docs.grok.com/build/agents-window/models-and-pricing",
+                "https://docs.grok.com/build/agents-window/account/teams/pricing",
+                "https://docs.grok.com/build/agents-window/agent/overview",
+                "https://docs.grok.com/build/agents-window/agent/tools/terminal",
+                "https://docs.grok.com/build/overview",
+                "https://docs.grok.com/build/agents-window/api",
+                "https://docs.grok.com/build/agents-window/agent/security",
+                "https://docs.grok.com/build/agents-window/rules",
+                "https://docs.grok.com/build/agents-window/enterprise",
             ]
 
     def _set_default_help_test_urls(self):
         """Set default test URLs for help scope."""
         if self.HELP_TEST_URLS is None:
             self.HELP_TEST_URLS = [
-                "https://cursor.com/help/getting-started/install",
-                "https://cursor.com/help/ai-features/agent",
-                "https://cursor.com/help/ai-features/tab",
-                "https://cursor.com/help/customization/rules",
-                "https://cursor.com/help/customization/mcp",
-                "https://cursor.com/help/models-and-usage/available-models",
-                "https://cursor.com/help/account-and-billing/pricing",
-                "https://cursor.com/help/security-and-privacy/privacy",
-                "https://cursor.com/help/troubleshooting/agent-issues",
-                "https://cursor.com/help/integrations/git",
+                "https://docs.grok.com/build/agents-window/help/getting-started/install",
+                "https://docs.grok.com/build/agents-window/help/ai-features/agent",
+                "https://docs.grok.com/build/agents-window/help/ai-features/tab",
+                "https://docs.grok.com/build/agents-window/help/customization/rules",
+                "https://docs.grok.com/build/agents-window/help/customization/mcp",
+                "https://docs.grok.com/build/agents-window/help/models-and-usage/available-models",
+                "https://docs.grok.com/build/agents-window/help/account-and-billing/pricing",
+                "https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy",
+                "https://docs.grok.com/build/agents-window/help/troubleshooting/agent-issues",
+                "https://docs.grok.com/build/agents-window/help/integrations/git",
             ]
 
     @property

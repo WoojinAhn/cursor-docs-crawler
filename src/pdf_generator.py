@@ -16,8 +16,8 @@ class PDFGenerator:
     """Generates PDF from processed page content."""
 
     _SCOPE_TITLES = {
-        "docs": ("Cursor Documentation", "Technical Reference"),
-        "help": ("Cursor Help Center", "User Guide & Troubleshooting"),
+        "docs": ("Grok Build Documentation", "Technical Reference"),
+        "help": ("Grok Build Help Center", "User Guide & Troubleshooting"),
     }
 
     def __init__(self, config: Config):
@@ -565,7 +565,7 @@ class PDFGenerator:
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>Cursor Documentation (Fallback)</title>
+    <title>Grok Build Documentation (Fallback)</title>
     <style>
         body {{ font-family: Arial, sans-serif; margin: 2cm; line-height: 1.6; }}
         .error-notice {{ background: #ffebee; border: 1px solid #f44336; padding: 1cm; margin-bottom: 2cm; }}
@@ -576,7 +576,7 @@ class PDFGenerator:
     </style>
 </head>
 <body>
-    <h1>Cursor Documentation (Fallback Version)</h1>
+    <h1>Grok Build Documentation (Fallback Version)</h1>
 
     <div class="error-notice">
         <h2>⚠️ Generation Error</h2>
