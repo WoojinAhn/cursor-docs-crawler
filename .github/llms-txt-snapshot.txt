@@ -316,6 +316,8 @@
 - [Security — OAuth applications](https://docs.grok.com/build/agents-window/security/oauth-applications.md)
 - [Security — Session management](https://docs.grok.com/build/agents-window/security/sessions.md)
 - [Security — Trusted issuers](https://docs.grok.com/build/agents-window/security/trusted-issuers.md)
+- [Security — Trusted issuers — CLI sign-in](https://docs.grok.com/build/agents-window/security/trusted-issuers/cli.md)
+- [Security — Trusted issuers — Token exchange](https://docs.grok.com/build/agents-window/security/trusted-issuers/token-exchange.md)
 - [Security — Workload identity](https://docs.grok.com/build/agents-window/security/workload-identity.md)
 - [Customize — Skills](https://docs.grok.com/build/agents-window/skills.md)
 - [Customize — Subagents](https://docs.grok.com/build/agents-window/subagents.md)
