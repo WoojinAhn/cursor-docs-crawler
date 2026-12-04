@@ -1,12 +1,17 @@
-# Cursor Documentation Crawler
+# Grok Build Docs Crawler
 
 [한국어](README.ko.md) | [English](README.md)
 
-![CI](https://github.com/WoojinAhn/cursor-docs-crawler/actions/workflows/e2e-test.yml/badge.svg) ![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg) ![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)
+![CI](https://github.com/WoojinAhn/grok-build-docs-crawler/actions/workflows/e2e-test.yml/badge.svg) ![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg) ![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
 A Python-based web crawler that extracts content from the Grok Build (formerly Cursor) documentation site (https://docs.grok.com/build and https://docs.grok.com/build/agents-window/help) and converts it into PDF files. This tool generates high-quality PDFs suitable for use as sources in NotebookLM, removing unnecessary UI elements and extracting only the content for optimal readability.
 
-The repository name and PDF filenames (`cursor_docs_en.pdf`, `cursor_help_en.pdf`) remain unchanged for compatibility. Only Build documentation is collected; other products in the shared index are excluded.
+## Project history and compatibility
+
+- This project started as **`cursor-docs-crawler`**, collecting the original Cursor documentation at `cursor.com/docs` and `cursor.com/help`. After Cursor became Grok Build and its docs moved, the existing repository was renamed in place. Commit history, issues, and previous releases remain in the same repository. See the [migration issue (#59)](https://github.com/WoojinAhn/grok-build-docs-crawler/issues/59) and [first restored release](https://github.com/WoojinAhn/grok-build-docs-crawler/releases/tag/docs-2026-12-03).
+- Release tags, CLI options, and the legacy PDF asset names (`cursor_docs_en.pdf`, `cursor_help_en.pdf`) are unchanged for existing links and integrations. Only Grok Build documentation is collected from the shared index.
+- Existing clones can update their remote without recloning: `git remote set-url origin https://github.com/WoojinAhn/grok-build-docs-crawler.git`.
+
 
 ### Why Two Separate PDFs?
 
@@ -34,8 +39,8 @@ These serve fundamentally different purposes (reference vs. support), and mixing
 
 ### 1. Clone Repository
 ```bash
-git clone https://github.com/WoojinAhn/cursor-docs-crawler.git
-cd cursor-docs-crawler
+git clone https://github.com/WoojinAhn/grok-build-docs-crawler.git
+cd grok-build-docs-crawler
 ```
 
 ### 2. Install Dependencies
@@ -132,12 +137,12 @@ python main.py --lang en --output cursor_docs_en.pdf --verbose --log-file test.l
 
 Releases are English only. Cursor removed localized documentation in August 2026, and locale-prefixed URLs such as `/ko/docs` redirect to the English pages. `--lang` accepts `en` (the default). Any other code prints a warning and falls back to English.
 
-The last Korean edition is the [`docs-2026-08-09`](https://github.com/WoojinAhn/cursor-docs-crawler/releases/tag/docs-2026-08-09) release.
+The last Korean edition is the [`docs-2026-08-09`](https://github.com/WoojinAhn/grok-build-docs-crawler/releases/tag/docs-2026-08-09) release.
 
 ## Project Structure
 
 ```
-cursor-docs-crawler/
+grok-build-docs-crawler/
 ├── main.py                 # Main execution file
 ├── requirements.txt        # Python dependencies
 ├── README.md              # This file (English)
@@ -386,20 +391,20 @@ This project is distributed under the MIT License.
 
 ## Support
 
-- **Issue Reports**: [GitHub Issues](https://github.com/WoojinAhn/cursor-docs-crawler/issues)
+- **Issue Reports**: [GitHub Issues](https://github.com/WoojinAhn/grok-build-docs-crawler/issues)
 - **Documentation**: This README file
 - **Examples**: Test code in the `tests/` directory
 
 ## Download PDF
 
-Pre-built PDFs are available on the [Releases](https://github.com/WoojinAhn/cursor-docs-crawler/releases/latest) page — updated automatically when documentation changes are detected.
+Pre-built PDFs are available on the [Releases](https://github.com/WoojinAhn/grok-build-docs-crawler/releases/latest) page — updated automatically when documentation changes are detected.
 
 Each release includes two English PDFs:
 
 - `cursor_docs_en.pdf` — technical reference
 - `cursor_help_en.pdf` — user guide and troubleshooting
 
-The last Korean edition is the [`docs-2026-08-09`](https://github.com/WoojinAhn/cursor-docs-crawler/releases/tag/docs-2026-08-09) release.
+The last Korean edition is the [`docs-2026-08-09`](https://github.com/WoojinAhn/grok-build-docs-crawler/releases/tag/docs-2026-08-09) release.
 
 **Usage ideas**: Upload to NotebookLM or similar AI knowledge tools as a source, use for offline reference, or compare releases to track documentation changes over time.
 

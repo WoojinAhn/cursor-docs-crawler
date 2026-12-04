@@ -1,12 +1,17 @@
-# Cursor Documentation Crawler
+# Grok Build Docs Crawler
 
 [한국어](README.ko.md) | [English](README.md)
 
-![CI](https://github.com/WoojinAhn/cursor-docs-crawler/actions/workflows/e2e-test.yml/badge.svg) ![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg) ![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)
+![CI](https://github.com/WoojinAhn/grok-build-docs-crawler/actions/workflows/e2e-test.yml/badge.svg) ![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg) ![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
 Grok Build(구 Cursor) 문서 사이트(https://docs.grok.com/build 및 https://docs.grok.com/build/agents-window/help)의 콘텐츠를 크롤링하여 PDF 파일로 변환하는 Python 기반 시스템입니다. NotebookLM의 출처로 사용할 수 있는 고품질 PDF를 생성하며, 불필요한 UI 요소를 제거하고 콘텐츠만 추출하여 가독성을 최적화합니다.
 
-호환성을 위해 저장소 이름과 PDF 파일명(`cursor_docs_en.pdf`, `cursor_help_en.pdf`)을 유지합니다. 공용 색인의 다른 제품은 제외하고 Build 문서만 수집합니다.
+## 프로젝트 이력과 호환성
+
+- 이 프로젝트는 `cursor.com/docs`와 `cursor.com/help`를 수집하는 **`cursor-docs-crawler`**로 시작했습니다. Cursor가 Grok Build로 바뀌고 문서가 이전되면서 기존 저장소의 이름만 변경했습니다. 커밋 이력, 이슈, 이전 릴리스는 같은 저장소에 남아 있습니다. [문서 이전 이슈(#59)](https://github.com/WoojinAhn/grok-build-docs-crawler/issues/59)와 [배포 복구 후 첫 릴리스](https://github.com/WoojinAhn/grok-build-docs-crawler/releases/tag/docs-2026-12-03)에서 변경 과정을 볼 수 있습니다.
+- 기존 링크와 연동을 위해 릴리스 태그, CLI 옵션, PDF 파일명(`cursor_docs_en.pdf`, `cursor_help_en.pdf`)은 그대로 유지합니다. 공용 인덱스에서는 Grok Build 문서만 수집합니다.
+- 기존 클론은 다시 받을 필요 없이 `git remote set-url origin https://github.com/WoojinAhn/grok-build-docs-crawler.git`으로 원격 주소만 갱신하면 됩니다.
+
 
 ### 왜 PDF를 분리하는가?
 
@@ -34,8 +39,8 @@ Grok Build로 이전한 문서를 두 범위로 나누어 수집합니다:
 
 ### 1. 저장소 클론
 ```bash
-git clone https://github.com/WoojinAhn/cursor-docs-crawler.git
-cd cursor-docs-crawler
+git clone https://github.com/WoojinAhn/grok-build-docs-crawler.git
+cd grok-build-docs-crawler
 ```
 
 ### 2. 의존성 설치
@@ -132,12 +137,12 @@ python main.py --lang en --output cursor_docs_en.pdf --verbose --log-file test.l
 
 릴리즈는 영어 PDF만 생성합니다. Cursor는 2026년 8월에 다국어 문서를 제거했고, `/ko/docs` 같은 로케일 경로는 영어 문서로 리다이렉트됩니다. `--lang`은 `en`만 지원하며 기본값입니다. 다른 값은 경고 후 영어로 대체됩니다.
 
-마지막 한국어판은 [`docs-2026-08-09`](https://github.com/WoojinAhn/cursor-docs-crawler/releases/tag/docs-2026-08-09) 릴리즈입니다.
+마지막 한국어판은 [`docs-2026-08-09`](https://github.com/WoojinAhn/grok-build-docs-crawler/releases/tag/docs-2026-08-09) 릴리즈입니다.
 
 ## 프로젝트 구조
 
 ```
-cursor-docs-crawler/
+grok-build-docs-crawler/
 ├── main.py                 # 메인 실행 파일
 ├── requirements.txt        # Python 의존성
 ├── README.md              # 영어 문서
@@ -386,20 +391,20 @@ pytest tests/ --cov=src
 
 ## 지원
 
-- 이슈 리포트: [GitHub Issues](https://github.com/WoojinAhn/cursor-docs-crawler/issues)
+- 이슈 리포트: [GitHub Issues](https://github.com/WoojinAhn/grok-build-docs-crawler/issues)
 - 문서: 이 README 파일
 - 예제: `tests/` 디렉토리의 테스트 코드
 
 ## PDF 다운로드
 
-PDF는 [Releases](https://github.com/WoojinAhn/cursor-docs-crawler/releases/latest) 페이지에서 다운로드할 수 있습니다 — 문서 변경 감지 시 자동 갱신.
+PDF는 [Releases](https://github.com/WoojinAhn/grok-build-docs-crawler/releases/latest) 페이지에서 다운로드할 수 있습니다 — 문서 변경 감지 시 자동 갱신.
 
 각 릴리즈에는 영어 PDF 2개가 포함됩니다.
 
 - `cursor_docs_en.pdf` — 기술 레퍼런스
 - `cursor_help_en.pdf` — 유저 가이드 및 트러블슈팅
 
-마지막 한국어판은 [`docs-2026-08-09`](https://github.com/WoojinAhn/cursor-docs-crawler/releases/tag/docs-2026-08-09) 릴리즈입니다.
+마지막 한국어판은 [`docs-2026-08-09`](https://github.com/WoojinAhn/grok-build-docs-crawler/releases/tag/docs-2026-08-09) 릴리즈입니다.
 
 **활용 예시**: NotebookLM 등 AI 지식 도구에 소스로 업로드, 오프라인 레퍼런스, 릴리즈 간 비교로 문서 변경 추적.
 
