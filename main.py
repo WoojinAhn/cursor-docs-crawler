@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Main application entry point for Cursor documentation crawler."""
+"""Main application entry point for Grok Build Docs Crawler."""
 
 import argparse
 import logging
@@ -182,7 +182,7 @@ def main():
     """Main application entry point."""
     # Parse command line arguments
     parser = argparse.ArgumentParser(
-        description="Documentation Crawler - Convert Grok Build (formerly Cursor) docs to PDF"
+        description="Grok Build Docs Crawler - Convert Grok Build (formerly Cursor) docs to PDF"
     )
 
     parser.add_argument(
@@ -297,7 +297,7 @@ def main():
             from datetime import datetime
             backup_file = f"backup_crawl_{datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
             with open(backup_file, 'w', encoding='utf-8') as f:
-                f.write(f"Cursor Documentation Crawl Backup\n")
+                f.write(f"Grok Build Documentation Crawl Backup\n")
                 f.write(f"Generated: {datetime.now()}\n")
                 f.write(f"Error: {str(e)}\n\n")
             print(f"✅ Backup saved: {backup_file}")
